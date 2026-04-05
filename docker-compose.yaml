@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-booking}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+
+  conference-mock:
+    build:
+      context: .
+      dockerfile: conference_mock/Dockerfile
+    expose:
+      - "8081"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://postgres:postgres@db:5432/booking}
+      DB_ECHO: ${DB_ECHO:-false}
+      API_V1_PREFIX: ${API_V1_PREFIX:-}
+      CONFERENCE_SERVICE_URL: ${CONFERENCE_SERVICE_URL:-http://conference-mock:8081/conference}
+      CONFERENCE_SERVICE_TIMEOUT_SECONDS: ${CONFERENCE_SERVICE_TIMEOUT_SECONDS:-5}
+    depends_on:
+      db:
+        condition: service_healthy
+      conference-mock:
+        condition: service_started
+
+volumes:
+  pgdata:

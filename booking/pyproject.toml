@@ -1,0 +1,50 @@
+[tool.poetry]
+name = "booking"
+version = "0.1.0"
+description = "Room booking service (test task)"
+authors = []
+package-mode = false
+
+[tool.poetry.dependencies]
+python = "^3.12"
+fastapi = "^0.115.0"
+uvicorn = { extras = ["standard"], version = "^0.32.0" }
+sqlalchemy = { extras = ["asyncio"], version = "^2.0.36" }
+asyncpg = "^0.30.0"
+alembic = "^1.14.0"
+pydantic = { version = "^2.10.0", extras = ["email"] }
+pydantic-settings = "^2.6.0"
+PyJWT = { extras = ["crypto"], version = "^2.10.0" }
+bcrypt = "^4.2.0"
+httpx = "^0.28.0"
+greenlet = "^3.1.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3.0"
+pytest-asyncio = "^0.24.0"
+pytest-cov = "^6.0.0"
+aiosqlite = "^0.20.0"
+ruff = "^0.8.0"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.coverage.run]
+source = ["."]
+omit = ["tests/*", "alembic/*", "scripts/*", "conference_mock/*"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["."]
+
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

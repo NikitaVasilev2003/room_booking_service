@@ -1,0 +1,10 @@
+# Линтер для Python-кода сервиса (аналог .golangci.yaml для Go)
+line-length = 100
+target-version = "py312"
+src = ["booking"]
+
+[lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[format]
+quote-style = "double"
